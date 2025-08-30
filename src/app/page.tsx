@@ -19,7 +19,29 @@ const mockAlerts: EmergencyAlert[] = [
 ];
 
 export default async function Home() {
-  const { prioritizedAlerts } = await prioritizeEmergencyAlerts({ alerts: mockAlerts });
+  let prioritizedAlerts = mockAlerts;
+
+  if (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your-api-key-here') {
+    try {
+      const result = await prioritizeEmergencyAlerts({ alerts: mockAlerts });
+      prioritizedAlerts = result.prioritizedAlerts;
+    } catch (error) {
+      console.error("Error prioritizing alerts:", error);
+      // In case of an error, we'll just use the mock alerts sorted by severity as a fallback.
+      prioritizedAlerts.sort((a, b) => {
+        const severityOrder = { high: 0, medium: 1, low: 2 };
+        return severityOrder[a.severity] - severityOrder[b.severity];
+      });
+    }
+  } else {
+    console.warn("GEMINI_API_KEY not found. Skipping alert prioritization.");
+    // Optional: Add some basic sorting for the mock alerts when API key is not present
+    prioritizedAlerts.sort((a, b) => {
+      const severityOrder = { high: 0, medium: 1, low: 2 };
+      return severityOrder[a.severity] - severityOrder[b.severity];
+    });
+  }
+
 
   return (
     <div className="flex min-h-screen flex-col">
