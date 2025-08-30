@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import Link from 'next/link';
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -30,6 +31,7 @@ const formSchema = z.object({
 
 export default function SignUpPage() {
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,7 +49,7 @@ export default function SignUpPage() {
       title: "Account Created Successfully!",
       description: "You can now log in with your credentials.",
     });
-    form.reset();
+    router.push('/');
   }
 
   return (
@@ -149,7 +151,7 @@ export default function SignUpPage() {
             </Form>
             <p className="mt-6 text-center text-sm text-muted-foreground">
                 Already have an account?{' '}
-                <Link href="/login" className="font-semibold text-primary hover:underline">
+                <Link href="/" className="font-semibold text-primary hover:underline">
                   Log in here
                 </Link>
               </p>

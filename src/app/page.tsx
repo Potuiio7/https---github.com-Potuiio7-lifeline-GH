@@ -1,57 +1,130 @@
-import type { EmergencyAlert } from '@/ai/flows/prioritize-emergency-alerts';
-import { prioritizeEmergencyAlerts } from '@/ai/flows/prioritize-emergency-alerts';
+"use client";
 
-import Header from '@/components/shared/Header';
-import Footer from '@/components/shared/Footer';
-import Hero from '@/components/sections/Hero';
-import Alerts from '@/components/sections/Alerts';
-import ReportAndTrack from '@/components/sections/ReportAndTrack';
-import EmergencyDirectory from '@/components/sections/EmergencyDirectory';
-import SafetyTips from '@/components/sections/SafetyTips';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import Link from 'next/link';
+import { useRouter } from "next/navigation";
 
-// Mock data for emergency alerts
-const mockAlerts: EmergencyAlert[] = [
-  { id: '1', message: 'Major traffic pile-up on M1 highway near exit 12. Expect long delays.', severity: 'medium', location: 'M1 Highway', timestamp: new Date(Date.now() - 10 * 60 * 1000).toISOString() },
-  { id: '2', message: 'Wildfire spotted in the northern hills. Residents in the area should prepare for potential evacuation.', severity: 'high', location: 'Northern Hills', timestamp: new Date(Date.now() - 5 * 60 * 1000).toISOString() },
-  { id: '3', message: 'Power outage reported in downtown area. Crews are on their way.', severity: 'low', location: 'Downtown', timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString() },
-  { id: '4', message: 'Flash flood warning issued for the river valley area until 8 PM.', severity: 'high', location: 'River Valley', timestamp: new Date(Date.now() - 2 * 60 * 1000).toISOString() },
-  { id: '5', message: 'Gas leak reported at 123 Oak Street. Avoid the area.', severity: 'medium', location: '123 Oak Street', timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString() },
-];
 
-export default async function Home() {
-  let prioritizedAlerts = mockAlerts;
+import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight, LogIn } from "lucide-react";
+import Header from "@/components/shared/Header";
+import Footer from "@/components/shared/Footer";
 
-  if (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your-api-key-here') {
-    try {
-      const result = await prioritizeEmergencyAlerts({ alerts: mockAlerts });
-      prioritizedAlerts = result.prioritizedAlerts;
-    } catch (error) {
-      console.error("Error prioritizing alerts:", error);
-      // In case of an error, we'll just use the mock alerts sorted by severity as a fallback.
-      prioritizedAlerts.sort((a, b) => {
-        const severityOrder = { high: 0, medium: 1, low: 2 };
-        return severityOrder[a.severity] - severityOrder[b.severity];
-      });
-    }
-  } else {
-    console.warn("GEMINI_API_KEY not found. Skipping alert prioritization.");
-    // Optional: Add some basic sorting for the mock alerts when API key is not present
-    prioritizedAlerts.sort((a, b) => {
-      const severityOrder = { high: 0, medium: 1, low: 2 };
-      return severityOrder[a.severity] - severityOrder[b.severity];
+const formSchema = z.object({
+  idType: z.string({
+    required_error: "Please select an ID type.",
+  }),
+  idNumber: z.string().min(1, "Please enter your ID number."),
+  password: z.string().min(1, "Please enter your password."),
+});
+
+export default function LoginPage() {
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      idNumber: "",
+      password: "",
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    console.log(values);
+    toast({
+      title: "Login Successful!",
+      description: "Welcome back. Redirecting you to the dashboard.",
     });
+    router.push('/dashboard');
   }
-
 
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1">
-        <Hero />
-        <Alerts alerts={prioritizedAlerts} />
-        <ReportAndTrack />
-        <EmergencyDirectory />
-        <SafetyTips />
+      <main className="flex-1 flex items-center justify-center bg-muted/40 p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <LogIn /> Citizen Login
+            </CardTitle>
+            <CardDescription>
+              Access your account using your national ID.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <FormField
+                  control={form.control}
+                  name="idType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ID Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select a Ghana ID card" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="ghana-card">Ghana Card</SelectItem>
+                          <SelectItem value="voters-id">Voter's ID</SelectItem>
+                          <SelectItem value="passport">Passport</SelectItem>
+                          <SelectItem value="drivers-license">Driver's License</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="idNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ID Number</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Enter your ID number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="Enter your password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full">
+                  Login
+                  <ArrowRight className="ml-2"/>
+                </Button>
+              </form>
+            </Form>
+             <p className="mt-6 text-center text-sm text-muted-foreground">
+                Don't have an account?{' '}
+                <Link href="/signup" className="font-semibold text-primary hover:underline">
+                  Sign up here
+                </Link>
+              </p>
+          </CardContent>
+        </Card>
       </main>
       <Footer />
     </div>
