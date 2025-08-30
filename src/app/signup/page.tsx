@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { UserPlus, ArrowRight } from "lucide-react";
+import { UserPlus, ArrowRight, Phone } from "lucide-react";
 import Header from "@/components/shared/Header";
 import Footer from "@/components/shared/Footer";
 
@@ -22,6 +22,7 @@ const formSchema = z.object({
     required_error: "Please select an ID type.",
   }),
   idNumber: z.string().min(1, "Please enter your ID number."),
+  phoneNumber: z.string().min(1, "Please enter your phone number."),
   password: z.string().min(8, "Password must be at least 8 characters."),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
@@ -38,6 +39,7 @@ export default function SignUpPage() {
     defaultValues: {
       fullName: "",
       idNumber: "",
+      phoneNumber: "",
       password: "",
       confirmPassword: "",
     },
@@ -112,6 +114,22 @@ export default function SignUpPage() {
                       <FormLabel>ID Number</FormLabel>
                       <FormControl>
                         <Input placeholder="Enter your ID number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="phoneNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input placeholder="e.g., 024 123 4567" className="pl-10" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
