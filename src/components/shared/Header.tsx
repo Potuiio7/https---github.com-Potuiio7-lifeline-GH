@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Menu, Siren, X } from 'lucide-react';
+import { AlertTriangle, Menu, MessageSquare, Siren, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ const navLinks = [
   { href: '/dashboard/report-and-track', label: 'Report & Track' },
   { href: '/dashboard/directory', label: 'Directory' },
   { href: '/dashboard/safety-tips', label: 'Safety Tips' },
+  { href: '/dashboard/assistant', label: 'Assistant' },
 ];
 
 export default function Header() {
@@ -91,7 +92,16 @@ export default function Header() {
 
   const desktopNavLinks = (
     <nav className="hidden items-center gap-4 md:flex">
-        <AlertDialog>
+      {navLinks.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        >
+          {link.label}
+        </Link>
+      ))}
+      <AlertDialog>
         <AlertDialogTrigger asChild>
           <Button variant="destructive" className="gap-2 animate-pulse">
             <AlertTriangle />
@@ -111,16 +121,7 @@ export default function Header() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {navLinks.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-        >
-          {link.label}
-        </Link>
-      ))}
-        <Button asChild variant="ghost">
+      <Button asChild variant="ghost">
         <Link href="/">Logout</Link>
       </Button>
     </nav>
