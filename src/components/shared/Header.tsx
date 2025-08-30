@@ -26,6 +26,7 @@ const navLinks = [
   { href: '/dashboard/safety-tips', label: 'Safety Tips' },
   { href: '/dashboard/assistant', label: 'Assistant' },
   { href: '/dashboard/forum', label: 'Forum' },
+  { href: '/dashboard/multimedia', label: 'Multimedia' },
 ];
 
 export default function Header() {
