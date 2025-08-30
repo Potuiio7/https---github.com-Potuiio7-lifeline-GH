@@ -9,10 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const navLinks = [
-  { href: '/dashboard#alerts', label: 'Alerts' },
-  { href: '/dashboard#report', label: 'Report & Track' },
-  { href: '/dashboard#directory', label: 'Directory' },
-  { href: '/dashboard#safety', label: 'Safety Tips' },
+  { href: '/dashboard/alerts', label: 'Alerts' },
+  { href: '/dashboard/report-and-track', label: 'Report & Track' },
+  { href: '/dashboard/directory', label: 'Directory' },
+  { href: '/dashboard/safety-tips', label: 'Safety Tips' },
 ];
 
 export default function Header() {

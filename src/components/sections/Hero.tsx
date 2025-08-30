@@ -15,7 +15,7 @@ export default function Hero() {
               Report incidents, receive real-time alerts, and access vital safety information instantly. LifeLine GH is here to help keep our communities safe.
             </p>
             <Button asChild size="lg" className="transform transition-transform hover:scale-105">
-              <Link href="/dashboard#report">Report an Incident</Link>
+              <Link href="/dashboard/report-and-track">Report an Incident</Link>
             </Button>
           </div>
           <div className="relative h-64 w-full overflow-hidden rounded-lg shadow-xl md:h-96">
