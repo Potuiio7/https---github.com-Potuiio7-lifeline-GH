@@ -34,6 +34,12 @@ export default function Header() {
               {link.label}
             </Link>
           ))}
+           <Button asChild variant="ghost">
+            <Link href="/login">Login</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/signup">Sign Up</Link>
+          </Button>
         </nav>
         <div className="md:hidden">
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
@@ -51,7 +57,7 @@ export default function Header() {
                     <span className="font-headline">LifeLine GH</span>
                   </Link>
                 </div>
-                <nav className="mt-6 flex flex-col gap-4">
+                <nav className="mt-6 flex flex-1 flex-col gap-4">
                   {navLinks.map((link) => (
                     <Link
                       key={link.href}
@@ -63,6 +69,14 @@ export default function Header() {
                     </Link>
                   ))}
                 </nav>
+                <div className="mt-auto flex flex-col gap-2 border-t pt-4">
+                  <Button asChild variant="ghost">
+                    <Link href="/login" onClick={() => setIsMenuOpen(false)}>Login</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link href="/signup" onClick={() => setIsMenuOpen(false)}>Sign Up</Link>
+                  </Button>
+                </div>
               </div>
             </SheetContent>
           </Sheet>
